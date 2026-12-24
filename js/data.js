@@ -229,10 +229,10 @@ const AREAS = [
 const SPECIES = [];
 AREAS.forEach((a,ai)=>{ a.fish=FISH[a.id].split('\n').map((l,i)=>{
   const [name,k,L,t,g]=l.split(':'), len=+L, sp=a.id+i;CR.critter(sp,k,a.id,i,i==25?1.75:.72+len/330,{orn:0});const [,,w,h]=AT[sp], lb=Math.round(Math.pow(len/60,2.6)*(4+(i*7%9))*10)/10;
-  const s={id:a.id+i,name,sp,tough:+t,glow:+g,lb:+lb,i,area:ai,q:h/w*.45,len:Math.max(w*3,i==25?180:len>190?130:0),
+  const s={id:a.id+i,name,sp,k,tough:+t,glow:+g,lb:+lb,i,area:ai,q:h/w*.45,len:Math.max(w*3,i==25?180:len>190?130:0),
     hp:i==25?6:len>190?3:len>130?2:1, v:Math.round(a.base*(1+i*.13)*(i==25?6:1)*(len>190?1.6:1))};
   SPECIES.push(s); return s; }); });
-BOSSES.forEach((b,i)=>{const [,,w,h]=AT[b.sp];b.len=b.L;b.q=h/w*.42;b.glow=1;b.tough=6;b.area=7;b.i=26+i;b.boss=i+1;SPECIES.push(b)});
+BOSSES.forEach((b,i)=>{const [,,w,h]=AT[b.sp];b.len=b.L;b.k='ero'[i];b.q=h/w*.42;b.glow=1;b.tough=6;b.area=7;b.i=26+i;b.boss=i+1;SPECIES.push(b)});
 
 const FOOD=['🍣','🍤','🥪','🌮','🍱','🍲'], RODS=['Broomstick Rod','Bamboo Rod','Fiberglass Rod','Steel Rod','Titanium Rod','Moonbone Rod','Grandpa Rod'];
 const UPG = [
@@ -264,11 +264,19 @@ const CAMP = [
  {id:'pit',name:'Diner',cost:100,ic:'🍔',d:l=>`Fish hang in the air longer (level ${l})`}
 ];
 const CAMP_MAX=3, campCost=(c,l)=>Math.round(c.cost*Math.pow(9,l));
+// Saves store item positions, so only ever add to the end of a list. The shop shows them cheapest first.
 const WEAR = {
- camo:{name:'Outfit',items:[['Woodland Camo','#5d7a34,#3a5222,#8aa050',0],['Barn Red','#d83a34,#982420,#ff7060',60],['Deep Blue','#3a80d8,#2050a0,#70b0ff',250],['Bubblegum Pink','#f090b8,#c05888,#ffc8dc',900],['Mustard Yellow','#f4cc30,#c09010,#fff080',2500],['Glacier White','#e4ecf4,#a0b0c8,#ffffff',7000],['Midnight Purple','#7a50b0,#4c2c78,#a880e0',20000],['Trophy Gold','#f0b828,#a87808,#ffe888',120000]]},
- hair:{name:'Mullet',items:[['Classic Mullet','#7a4a22',0],['Blonde Mullet','#e8c050',80],['Cool Black','#30303c',300],['Carrot Orange','#f07a28',1200],['Silver Fox','#c8ccd8',4000],['Electric Blue','#2a90f0',12000],['Flaming Mullet','#ff4a18',50000]]},
- hat:{name:'Hat',items:[['Ninja Headband','band',0],['Lucky Cap','cap',70],['Straw Hat','straw',400],['Bandana','rag',800],['Ranger Hat','cowboy',2000],['Traffic Cone','cone',6000],['Bluegill Hat','nip',18000],['Lobster Hat','newt',40000],["King's Crown",'crown',250000]]},
- acc:{name:'Extras',items:[['Shades','avi',0],['No Shades','none',0],['Ninja Mask','mask',150],['Gold Chain','chain',700],['Red Scarf','scarf',2200],['Pink Shades','pink',5000],['Swim Goggles','weld',14000]]}
+ body:{name:'Body',items:[['Man','m',0],['Woman','f',0]]},
+ skin:{name:'Skin',items:[['Peach','#f8c090',0],['Fair','#ffdcc0',0],['Rosy','#f4b49a',0],['Tan','#e0a068',0],['Golden','#cc8c50',0],['Brown','#a86c40',0],['Deep Brown','#7c4a2c',0],['Dark','#5a3422',0]]},
+ style:{name:'Hair Style',items:[['Mullet','mullet',0],['Short','short',0],['Long','long',0],['Ponytail','pony',0],['Bob','bob',0],['Bun','bun',0],['Braids','braids',0],['Afro','afro',0],['Mohawk','hawk',0],['Bald','bald',0]]},
+ hair:{name:'Hair Color',items:[['Brown','#7a4a22',0],['Blonde','#e8c050',0],['Black','#30303c',0],['Carrot Orange','#f07a28',0],['Silver','#c8ccd8',0],['Electric Blue','#2a90f0',900],['Flame Red','#ff4a18',900],['Hot Pink','#f45aa8',900],['Purple','#8a50d0',900],['Lime','#78d040',900]]},
+ beard:{name:'Beard',items:[['Stubble','stub',0],['Clean','none',0],['Mustache','stache',0],['Goatee','goat',0],['Full Beard','full',0],['Long Beard','long',0]]},
+ hat:{name:'Hat',items:[['Ninja Headband','band',0],['Lucky Cap','cap',70],['Straw Hat','straw',400],['Bandana','rag',800],['Ranger Hat','cowboy',2000],['Traffic Cone','cone',6000],['Bluegill Hat','nip',18000],['Lobster Hat','newt',40000],["King's Crown",'crown',250000],['No Hat','none',0],['Beanie','beanie',0],['Bucket Hat','bucket',250],['Flower Crown','flower',600],['Captain Hat','captain',3500]]},
+ eyes:{name:'Glasses',items:[['Shades','avi',0],['No Glasses','none',0],['Pink Shades','pink',5000],['Swim Goggles','weld',14000],['Round Glasses','round',0],['Square Glasses','square',0],['Eye Patch','patch',300],['Star Shades','star',3000]]},
+ neck:{name:'Extras',items:[['Nothing','none',0],['Ninja Mask','mask',150],['Gold Chain','chain',700],['Red Scarf','scarf',2200],['Hoop Earrings','hoops',100],['Bow Tie','bow',500]]},
+ top:{name:'Shirt',items:[['Fishing Vest','vest',0],['T-Shirt','tee',0],['Overalls','bib',0],['Flannel','flannel',150],['Island Shirt','island',900],['Life Jacket','life',1800]]},
+ camo:{name:'Color',items:[['Woodland Camo','#5d7a34,#3a5222,#8aa050',0],['Barn Red','#d83a34,#982420,#ff7060',60],['Deep Blue','#3a80d8,#2050a0,#70b0ff',250],['Bubblegum Pink','#f090b8,#c05888,#ffc8dc',900],['Mustard Yellow','#f4cc30,#c09010,#fff080',2500],['Glacier White','#e4ecf4,#a0b0c8,#ffffff',7000],['Midnight Purple','#7a50b0,#4c2c78,#a880e0',20000],['Trophy Gold','#f0b828,#a87808,#ffe888',120000]]},
+ feet:{name:'Shoes',items:[['Bare Feet','bare',0],['Rubber Boots','boots',0],['Sneakers','kicks',120]]}
 };
 const TREASURE = `📼:Mystery Tape:Forty minutes of a goldfish
 👑:Paper Crown:Free with a kids' meal
