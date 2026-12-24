@@ -2,7 +2,7 @@
 let Q2=1; // drops when the device can't keep up
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let W=540,H=960,LX=0,LW=540,T=0,G=null,shake=0,paused=false;
-const NEW=()=>({v:1,money:0,earned:0,up:{line:0,cap:0,barb:0,blade:0,motor:0,drill:0,weight:0,bait:0},areas:['pond'],area:'pond',boats:['dinghy'],boat:'dinghy',camp:{},look:{camo:0,hair:0,hat:0,acc:0},wear:[],book:{},loot:{},brags:[],casts:0,chops:0,combo:0,deep:0,booms:0,pelicans:0,ape:0,cans:0,best:0,won:false,set:{music:.7,sound:.8,voice:false,tilt:false,tiltS:1,asked:false,shake:true}});
+const NEW=()=>({v:1,money:0,earned:0,up:{line:0,cap:0,barb:0,blade:0,motor:0,drill:0,weight:0,bait:0},areas:['pond'],area:'pond',boats:['dinghy'],boat:'dinghy',camp:{},look:{camo:0,hair:0,hat:0,acc:0},wear:[],book:{},loot:{},brags:[],casts:0,chops:0,combo:0,deep:0,booms:0,pelicans:0,cans:0,best:0,won:false,set:{music:.7,sound:.8,voice:false,tilt:false,tiltS:1,asked:false,shake:true}});
 let S=NEW();
 try{const o=JSON.parse(localStorage.getItem('finklingfrenzy')||'null');if(o&&o.v==1){const n=NEW();S={...n,...o,up:{...n.up,...o.up},look:{...n.look,...o.look},set:{...n.set,...o.set}}}}catch(e){}
 function save(){try{localStorage.setItem('finklingfrenzy',JSON.stringify(S))}catch(e){}}
@@ -18,7 +18,7 @@ const drillBtn=()=>({x:W-78,y:H-96,r:58});
 cv.addEventListener('pointerdown',e=>{Snd.start();ptr.touch=e.pointerType!='mouse';const[x,y]=toG(e);const b=drillBtn();
  try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(G&&(G.phase=='dive'||G.phase=='reel')&&ptr.touch&&(tiltOn()||Math.hypot(x-b.x,y-b.y)<b.r+18)){drillId=e.pointerId;G.burst=.3;return}
- ptr.id=e.pointerId;ptr.x=ptr.px=x;ptr.y=ptr.py=y;ptr.down=true;ptr.moved=true;ptr.at=performance.now();if(G&&!ptr.touch&&(G.phase=='dive'||G.phase=='reel'))G.burst=.3;if(G&&G.phase=='ready'&&!spotApe(x,y))doCast();if(G&&G.phase=='fling')swipe(x-6,y,x+6,y);if(!G)campTap(x,y)});
+ ptr.id=e.pointerId;ptr.x=ptr.px=x;ptr.y=ptr.py=y;ptr.down=true;ptr.moved=true;ptr.at=performance.now();if(G&&!ptr.touch&&(G.phase=='dive'||G.phase=='reel'))G.burst=.3;if(G&&G.phase=='ready')doCast();if(G&&G.phase=='fling')swipe(x-6,y,x+6,y);if(!G)campTap(x,y)});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===drillId)return;if(ptr.touch&&e.pointerId!==ptr.id)return;const[x,y]=toG(e);if(ptr.down&&G&&G.phase=='fling')swipe(ptr.x,ptr.y,x,y);ptr.x=x;ptr.y=y;ptr.moved=true});
 const up=e=>{if(e.pointerId===drillId){drillId=null;return}if(e.type=='pointerup'&&ptr.touch&&ptr.down&&G&&(G.phase=='dive'||G.phase=='reel')&&performance.now()-ptr.at<200)G.burst=.3;ptr.down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -38,7 +38,7 @@ function gear(vs){ if(vs)return{line:99,cap:18,barb:3,blade:3,speed:1.7,fuel:100
 function startTrip(vs){
  const area=vs?AREAS.find(a=>a.id==vs.area):AREAS.find(a=>a.id==S.area),g=gear(vs),lim=Math.min(vs?Math.min(300,area.depth):g.line,area.depth);
  G={phase:'ready',vs,area,g,lim,t:0,cam:-H*.66,hook:{x:W/2,y:-90,vx:0},ents:[],caught:[],slots:0,fuel:g.fuel,bumps:g.bumps,money:0,air:[],bits:[],pops:[],pile:[],cols:Array(17).fill(0),newFish:[],loot:[],combo:0,best:0,yee:0,yeeT:0,gust:0,gustIn:5,say:null,sayT:0,slow:1,trail:[],foam:0,maxd:0,stun:0,chops:0,missed:0};
- seed=vs?vs.seed:Math.random()*1e9|0;genWater();if(!vs&&GLIM_AREAS.includes(area.id)&&Math.random()<.4)G.ape={x:W*.9};talk(pick(SAY.cast));Snd.under(false);Snd.mood='camp';showPlay()}
+ seed=vs?vs.seed:Math.random()*1e9|0;genWater();talk(pick(SAY.cast));Snd.under(false);Snd.mood='camp';showPlay()}
 let seed=1;const R=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 function genWater(){const a=G.area,n=a.fish.length,end=G.lim*PX+500,den=540/LW/(1+G.g.barn);
  for(let y=300;y<end;y+=(62+R()*52)*den*(1+y/PX/800)){const d=y/PX/a.depth;let c=a.fish.filter((s,i)=>{const q=i/n*.92;return i<n-1&&d>=q-.05&&d<=q+.4});if(!c.length)c=a.fish.slice(0,3);
@@ -54,7 +54,6 @@ function pop(x,y,s,col='#ffe060',size=30){G.pops.push({x,y,s,col,size,t:0})}
 function bits(x,y,cols,n=12,sp=300,grav=700){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=sp*(.3+Math.random());G.bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,g:grav,r:3+Math.random()*6,col:cols[i%cols.length],t:0,l:.5+Math.random()*.5})}}
 function rumble(n){if(S.set.shake)shake=Math.max(shake,n)}
 
-function spotApe(x,y){const a=G.ape;if(!a||a.seen||Math.hypot(x-a.x,y-(sc(0)-90))>90)return false;a.seen=1;S.ape++;const v=G.area.base*20;S.money+=v;S.earned+=v;save();talk("A Glimmerkin! I KNEW it!");pop(a.x,sc(0)-215,'GLIMMERKIN! +'+money(v),'#8aff8a',34);Snd.play('chest');return true}
 function doCast(){if(G.phase!='ready')return;lean0=clamp(lean,-25,25);tiltX=0;G.phase='cast';G.t=0;Snd.play('cast');talk(pick(SAY.cast))}
 const sc=y=>y-G.cam;
 // Tap for a short burst, hold to keep going. A jerry can tops up a dry tank while you're still on the trigger.
@@ -119,14 +118,14 @@ function flingTick(dt){
  G.foam=Math.max(0,G.foam-dt);if(G.yeeT>0){G.yeeT-=dt;G.yee=Math.max(0,G.yeeT/G.g.yee)}
  const d=dt*(G.yeeT>0?.6:1);
  if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)endCombo()}
- G.waveIn-=d;const left=G.air.filter(a=>!a.food).length;
+ G.waveIn-=d;const left=G.air.filter(a=>!a.food&&!a.half).length;
  if(G.waves.length&&(G.waveIn<=0||left==0&&G.waveIn<1.6)){G.waves.shift().forEach((o,i)=>launch(o,i*.11));G.waveIn=2.5;Snd.play('splash')}
  if(G.area.pelican&&!G.bird&&Math.random()<dt*.16&&left){const s=Math.random()<.5?-1:1;G.bird={x:s>0?-60:W+60,y:H*(.2+Math.random()*.25),s,got:null};Snd.play('bird')}
- const b=G.bird;if(b){b.x+=b.s*250*d;b.y+=Math.sin(T*4)*30*d;if(!b.got){const f=G.air.find(a=>a.s&&!a.s.boss&&!a.food&&Math.hypot(a.x-b.x,a.y-b.y)<70);if(f){b.got=f;G.air.splice(G.air.indexOf(f),1);pop(b.x,b.y,'THIEF!','#ff9a80',28);Snd.play('bird')}}if(b.x<-90||b.x>W+90)G.bird=null}
+ const b=G.bird;if(b){b.x+=b.s*250*d;b.y+=Math.sin(T*4)*30*d;if(!b.got){const f=G.air.find(a=>a.s&&!a.half&&!a.s.boss&&!a.food&&Math.hypot(a.x-b.x,a.y-b.y)<70);if(f){b.got=f;G.air.splice(G.air.indexOf(f),1);pop(b.x,b.y,'THIEF!','#ff9a80',28);Snd.play('bird')}}if(b.x<-90||b.x>W+90)G.bird=null}
  for(const a of G.air){if(a.dl>0){a.dl-=d;continue}a.x+=a.vx*d;a.vy+=a.g*d;a.y+=a.vy*d;a.r+=a.vr*d;
   if(a.food){a.t+=d;const k=a.t/.75;if(k>=1){a.gone=1;addPile(a.food,a.fx)}}
   else{if(a.x<LX+20)a.vx=Math.abs(a.vx);if(a.x>LX+LW-20)a.vx=-Math.abs(a.vx);
-   if(a.vy>0&&a.y>H-70){a.gone=1;if(a.half)continue;if(a.s||a.junk){bits(a.x,-20,['#fff','#cfeef4'],12,260);if(a.s){G.missed++;Snd.play('miss');pop(a.x,H-150,a.s.boss?'GOT AWAY!':'GOT AWAY','#cfd8e0',22);if(Math.random()<.3)talk(pick(SAY.miss))}}}}}
+   if(a.vy>0&&a.y>H-70){a.gone=1;if(a.half)continue;if(a.half)continue;if(a.s||a.junk){bits(a.x,-20,['#fff','#cfeef4'],12,260);if(a.s){G.missed++;Snd.play('miss');pop(a.x,H-150,a.s.boss?'GOT AWAY!':'GOT AWAY','#cfd8e0',22);if(Math.random()<.3)talk(pick(SAY.miss))}}}}}
  G.air=G.air.filter(a=>!a.gone);G.trail=G.trail.filter(p=>T-p.t<.16);
  if(!G.waves.length&&!G.air.length&&!G.bird){G.end=(G.end||0)+dt;if(G.end>.7)finish()}else G.end=0}
 function addPile(f,x){const n=G.cols.length;let best=0,bs=1e9;for(let i=0;i<n;i++){const v=G.cols[i]+Math.abs(i-(n-1)/2)*1.05+Math.random()*1.4;if(v<bs){bs=v;best=i}}
@@ -136,13 +135,14 @@ function plate(f,x,y){const[px,py]=pileAt(),tt=.75,g=1500;G.air.push({food:f,x,y
 function earn(v,x,y,col){v*=G.g.cash*(G.yeeT>0?2:1);G.money+=v;pop(x,y,'+'+money(Math.max(1,v)),col||'#ffe060',Math.min(44,22+Math.log10(1+v)*5))}
 function endCombo(){const n=G.combo;G.comboT=0;if(n>=3){const bon=G.comboV*.1*n;G.money+=bon;pop(W/2,H*.3,`${n}x COMBO! +${money(bon)}`,'#7af0ff',46);Snd.play('combo',n);if(n>=4)talk(pick(SAY.combo))}G.best=Math.max(G.best,n);G.combo=0;G.comboV=0}
 function chop(a,ang,pay=1,food){
- const s=a.s;if(s&&a.hp>chopOf(G.g.blade)&&pay==1){a.hp-=chopOf(G.g.blade);a.cool=T+.15;a.vy=Math.min(a.vy,-430-Math.random()*120);a.vr=(Math.random()-.5)*5;a.vx+=(Math.random()-.5)*160;const v=s.v*.06;earn(v,a.x,a.y-30,'#fff');pop(a.x,a.y-54,'BROKE FREE!','#ffb080',20);bits(a.x,a.y+G.cam,['#ffe060','#fff'],10);star(a.x,a.y,s.boss?70:40);Snd.play('chop',4);rumble(s.boss?8:4);if(s.boss&&Math.random()<.12)G.air.push({bad:'dyn',x:a.x,y:a.y,vx:(Math.random()-.5)*400,vy:-500,g:880,r:0,vr:4,hp:1,cool:T+.5,dl:0});return}
+ const s=a.s;if(s&&a.hp>chopOf(G.g.blade)&&pay==1){a.hp-=chopOf(G.g.blade);a.cool=T+.15;a.vy=Math.min(a.vy,-430-Math.random()*120);a.vr=(Math.random()-.5)*5;a.vx+=(Math.random()-.5)*160;const v=s.v*.06;earn(v,a.x,a.y-30,'#fff');pop(a.x,a.y-54,'TOUGH ONE!','#ffb080',20);bits(a.x,a.y+G.cam,['#ffe060','#fff'],10);star(a.x,a.y,s.boss?70:40);Snd.play('chop',4);rumble(s.boss?8:4);if(s.boss&&Math.random()<.12)G.air.push({bad:'dyn',x:a.x,y:a.y,vx:(Math.random()-.5)*400,vy:-500,g:880,r:0,vr:4,hp:1,cool:T+.5,dl:0});return}
  a.gone=1;G.combo++;G.comboT=.42+G.g.dojo*.09;
  if(!s){pop(a.x,a.y,'CLANK +$1','#cfd8e0',22);G.money+=1;Snd.play('bump');bits(a.x,a.y+G.cam,['#ffe060','#fff'],10);plate(a.junk,a.x,a.y);return}
- const v=s.v*pay;G.comboV=(G.comboV||0)+v*G.g.cash;earn(v,a.x,a.y-20);G.chops++;Snd.play('chop',Math.min(8,G.combo));star(a.x,a.y,24+s.len*.25);bits(a.x,a.y+G.cam,['#ffe060','#fff','#8ae0ff','#ff8080'],16,360);if(s.len>130)rumble(5);
- const n=s.boss?16:s.len>190?4:s.len>130?2:1;for(let i=0;i<n;i++)plate(i?'🏅':food||BALLS[Math.min(3,G.g.blade/3|0)],a.x+(Math.random()-.5)*50,a.y);
+ const v=s.v*pay;G.comboV=(G.comboV||0)+v*G.g.cash;earn(v,a.x,a.y-20);G.chops++;Snd.play("chop",Math.min(8,G.combo));star(a.x,a.y,24+s.len*.25);bits(a.x,a.y+G.cam,['#ffe060','#fff','#8ae0ff','#ff8080'],16,360);if(s.len>130)rumble(5);
+ for(const k of[-1,1])G.air.push({s,half:k,cut:ang-a.r,x:a.x,y:a.y,vx:a.vx+Math.cos(ang+Math.PI/2)*k*130,vy:a.vy*.3-140+Math.sin(ang+Math.PI/2)*k*130,g:1000,r:a.r,vr:k*4,dl:0,cool:1e9});
+ const n=s.boss?16:s.len>190?4:s.len>130?2:1;for(let i=0;i<n;i++)plate(food||pick(FOOD),a.x+(Math.random()-.5)*50,a.y);
  const lb=a.lb*1;if(!G.vs){if(!S.book[s.id]){S.book[s.id]={n:0,lb:0};G.newFish.push(s);pop(a.x,a.y-56,'NEW! '+s.name,'#8aff8a',24)}const q=S.book[s.id];q.n++;q.lb=Math.max(q.lb,lb)}
- if(s.boss){pop(W/2,H*.4,s.name+' CAUGHT!','#ffe060',50);rumble(20);Snd.play('yee')}
+ if(s.boss){pop(W/2,H*.4,s.name+' SLICED!','#ffe060',50);rumble(20);Snd.play('yee')}
  if(G.yeeT<=0){G.yee+=.075;if(G.yee>=1){G.yee=1;G.yeeT=G.g.yee;pop(W/2,H*.42,'MULLET POWER!','#ffcf30',58);pop(W/2,H*.49,'double cash, slow motion','#fff',24);Snd.play('yee');rumble(8)}}}
 function star(x,y,r){G.bits.push({x,y:y+G.cam,vx:0,vy:0,g:0,star:r,col:'#fff',t:0,l:.16,r:Math.random()*3})}
 function swipe(x0,y0,x1,y1){G.trail.push({x:x1,y:y1,t:T});if(Math.hypot(x1-x0,y1-y0)>70&&!(G.sw>T)){G.sw=T+.16;Snd.play('swipe')}
@@ -154,7 +154,7 @@ function kaboom(a){a.gone=1;if(a.bad=='smoke'){G.foam=2.2;pop(a.x,a.y,'INK CLOUD
  Snd.play('boom');rumble(26);const near=G.air.filter(f=>f!=a&&!f.gone&&!f.food&&!f.half&&!f.bad&&!(f.dl>0)&&!(f.s&&f.s.boss));
  bits(a.x,a.y+G.cam,a.bad=='rocket'?['#ff5a8a','#5ad0ff','#ffe060','#7aff8a']:['#ffb030','#ff5a20','#ffe890','#4a4038'],70,720,300);
  if(a.bad=='rocket'){pop(a.x,a.y,'LUCKY STAR!','#7ad0ff',54);near.forEach(f=>{f.hp=1;chop(f,Math.random()*3,1.0001)})}
- else{if(!G.vs)S.booms++;G.soot=3;G.combo=0;G.comboT=0;pop(a.x,a.y,'KABOOM!','#ff8a30',60);talk(pick(SAY.boom));near.forEach(f=>{chop(f,Math.random()*3,.3,'jar0')});G.combo=0;G.comboT=0}}
+ else{if(!G.vs)S.booms++;G.soot=3;G.combo=0;G.comboT=0;pop(a.x,a.y,'KABOOM!','#ff8a30',60);talk(pick(SAY.boom));near.forEach(f=>{chop(f,Math.random()*3,.3,'🍲')});G.combo=0;G.comboT=0}}
 function finish(){if(G.phase=='done')return;if(G.comboT>0)endCombo();G.phase='done';Snd.mood='camp';Snd.under(false);
  if(!G.caught.length)talk(pick(SAY.skunk));G.money=Math.round(G.money);
  if(!G.vs){S.money+=G.money;S.earned+=G.money;S.casts++;S.chops+=G.chops;S.combo=Math.max(S.combo,G.best);S.deep=Math.max(S.deep,Math.round(G.maxd));S.best=Math.max(S.best,G.money);G.loot.forEach(t=>S.loot[t.id]=1);save()}

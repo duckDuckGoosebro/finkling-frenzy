@@ -4,8 +4,8 @@ const K=()=>cv.height/H;
 function land(a){if(LAND[a.id])return LAND[a.id];const q=canvas(W*K(),330*K()),c=q.getContext('2d');c.scale(K(),K());shore(c,a,W,330);return LAND[a.id]=q}
 function bubble(x,y,s){ctx.font=`25px ${FONT}`;const w=Math.min(ctx.measureText(s).width+48,W-16);x=clamp(x,w/2+8,W-w/2-8);P(ctx,'rgba(10,20,40,.3)',box(x-w/2+3,y-24,w,56,10));P(ctx,lg(ctx,0,y-28,0,y+28,'#ffc45a','#b8541c'),box(x-w/2,y-28,w,56,10),2.4);P(ctx,'#fff',box(x-w/2+5,y-23,w-10,46,6),1.6,'#f4e0b8');ctx.fillStyle='#c8ccd8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x+1.6,y+2.6,w-30);ctx.fillStyle='#404858';ctx.fillText(s,x,y+1,w-30)}
 const rodAt=()=>{const z=Math.min(1,W/430);return[W/2+(-34+104)*z,DECK[G.g.boat]*z-152*z]};
-function boatScene(y0,pose){const z=Math.min(1,W/430),id=G.g.boat,ride=id=='turtle'||id=='whale',rock=Math.sin(T*1.6)*.02+(pose=='slash'?Math.sin(T*8)*.012:0);
- ctx.save();ctx.translate(W/2,y0+Math.sin(T*1.6)*3.5);ctx.rotate(rock);drawBoat(ctx,id,0,0,z,T,false);if(!ride)drawBubba(ctx,-34*z,(DECK[id]+4)*z,z,T,pose,S.look,{soot:G.soot>0});else drawBubba(ctx,-34*z,DECK[id]*z,z,T,pose,S.look,{soot:G.soot>0});
+function boatScene(y0,pose){const z=Math.min(1,W/430),id=G.g.boat,rock=Math.sin(T*1.6)*.02+(pose=='slash'?Math.sin(T*8)*.012:0);
+ ctx.save();ctx.translate(W/2,y0+Math.sin(T*1.6)*3.5);ctx.rotate(rock);drawBoat(ctx,id,0,0,z,T,false);drawBubba(ctx,-34*z,(DECK[id]+4)*z,z,T,pose,S.look,{soot:G.soot>0});
  if(G.pile.length){const px=W<620?70:120;for(const p of G.pile.slice(-220))drawFood(ctx,p.f,px+p.x*z,DECK[id]*z-10+p.y*z,p.r,.85*z)}
  drawBoat(ctx,id,0,0,z,T,true);ctx.restore();
  // water washing over the hull
@@ -19,7 +19,6 @@ function render(){const k=K();ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W+
  if(!GL.draw({w:W,h:H,y:y0,a,t:T,lx:LX,rx:LX+LW})){ctx.fillStyle=lg(ctx,0,0,0,H,y0>0?a.sky[0]:a.water[0],a.water[1]);ctx.fillRect(0,0,W,H)}
  if(y0>-60){const q=land(a),yb=y0-45;ctx.drawImage(q,0,yb-330,W,330);
   ctx.save();ctx.beginPath();ctx.rect(0,yb,W,40);ctx.clip();ctx.globalAlpha=.34;ctx.translate(0,yb);ctx.scale(1,-.32);ctx.drawImage(q,Math.sin(T*1.3)*2,-330,W,330);ctx.restore();
-  if(G.ape){const p=G.ape;if(p.seen)p.x+=2.2;spr(ctx,'glim',p.x+Math.sin(T*.7)*10,y0-88+Math.sin(T*2)*9-(p.seen?p.x-W*.9:0)*.4,62,{dir:p.seen?1:-1})}
   if(y0>-10)boatScene(y0,G.phase=='ready'?'reel':G.phase=='cast'?'cast':G.phase=='dive'||G.phase=='reel'?'reel':G.phase=='done'?'cheer':ptr.down?'slash':'cheer');else if(y0>-60)boatScene(y0,'reel')}
  if(G.phase!='fling'&&G.phase!='done'){if(y0<H)under(y0,a,depth);
   if(G.phase!='ready'){const[rx,ry]=rodAt();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.8;ctx.beginPath();const ty=y0>-60?y0+ry:-20;ctx.moveTo(y0>-60?rx:h.x*.7+rx*.3,ty);ctx.quadraticCurveTo(h.x,ty+(sc(h.y)-ty)*.4,h.x,sc(h.y)-28);ctx.stroke()}
@@ -46,9 +45,10 @@ function drawAir(){
  if(G.bird){const b=G.bird;if(b.got)drawFish(ctx,b.got.s,b.x+b.s*30,b.y+36,T,{len:62,mad:1});spr(ctx,'gull',b.x,b.y,130,{dir:b.s,sy:1+Math.sin(T*10)*.13})}
  for(const a of G.air){if(a.dl>0)continue;
   if(a.food)drawFood(ctx,a.food,a.x,a.y,a.r,1.35);else if(a.bad)drawJunk(ctx,a.bad,a.x,a.y,a.r,1.3);
+  else if(a.half){ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.r+a.cut);ctx.beginPath();ctx.rect(-400,a.half>0?0:-400,800,400);ctx.clip();ctx.rotate(-a.cut);drawFish(ctx,{...a.s,glow:0},0,0,T,{mad:1});ctx.restore()}
   else if(a.s){drawFish(ctx,a.s,a.x,a.y,T,{rot:Math.sin(a.r)*.7,dir:a.vx>0?1:-1,mad:1});if(a.max>1&&a.hp>0)hp(a.x-(a.s.boss?90:36),a.y-a.s.len*a.s.q-22,a.s.boss?180:72,a.hp/a.max)}
   else drawJunk(ctx,a.junk,a.x,a.y,a.r,1.1)}
- const t=G.trail;if(t.length>1){ctx.lineCap='round';for(const[w,c]of[[26,G.yeeT>0?'rgba(255,190,40,.35)':'rgba(90,190,255,.35)'],[13,G.yeeT>0?'#ffe060':'#bfeaff'],[5,'#fff']]){ctx.strokeStyle=c;for(let i=1;i<t.length;i++){ctx.lineWidth=w*i/t.length;ctx.beginPath();ctx.moveTo(t[i-1].x,t[i-1].y);ctx.lineTo(t[i].x,t[i].y);ctx.stroke()}}const e=t[t.length-1];item(ctx,BALLS[Math.min(3,G.g.blade/3|0)],e.x,e.y,38,T*14)}
+ const t=G.trail;if(t.length>1){ctx.lineCap='round';for(const[w,c]of[[26,G.yeeT>0?'rgba(255,190,40,.35)':'rgba(90,190,255,.35)'],[13,G.yeeT>0?'#ffe060':'#bfeaff'],[5,'#fff']]){ctx.strokeStyle=c;for(let i=1;i<t.length;i++){ctx.lineWidth=w*i/t.length;ctx.beginPath();ctx.moveTo(t[i-1].x,t[i-1].y);ctx.lineTo(t[i].x,t[i].y);ctx.stroke()}}const e=t[t.length-1];item(ctx,'🔪',e.x,e.y,54,Math.atan2(e.y-t[t.length-2].y,e.x-t[t.length-2].x)+2.4)}
  if(G.foam>0){ctx.globalAlpha=Math.min(1,G.foam);for(let i=0;i<30;i++){const x=rnd(i)*W+Math.sin(T+i)*14,y=rnd(i+70)*H-(2.2-G.foam)*50,r=50+rnd(i+20)*80;ctx.fillStyle=rg(ctx,x,y,r,'rgba(216,208,232,.85)','rgba(150,140,175,.5)','rgba(120,110,150,0)');ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}ctx.globalAlpha=1}}
 // health bar like the battle screen: green, yellow, red
 function hp(x,y,w,v){P(ctx,'#404860',box(x-3,y-3,w+6,14,6),1.4,'#fff');P(ctx,'#20283c',box(x,y,w,8,3));v=clamp(v,0,1);const c=v>.5?['#b0ffb0','#38c848']:v>.2?['#fff0a0','#f0b020']:['#ffb0a0','#e83828'];if(v>0)P(ctx,lg(ctx,0,y,0,y+8,c[0],c[1],c[1]),box(x,y,Math.max(3,w*v),8,3))}
@@ -62,7 +62,7 @@ function hud(){const p=G.phase,x0=Math.max(12,LX),w=Math.min(LW,W-24),top=14;
  if(p=='ready'){if(tiltOn()){const w=200,y=H*.955;P(ctx,'#20283c',box(W/2-w/2,y-9,w,18,9),2,'#fff');P(ctx,rg(ctx,W/2,y-4,16,'#fff8c0','#f0b020'),ell(W/2+clamp(lean/20*S.set.tiltS,-1,1)*(w/2-10),y,13,13),2);txt(ctx,'TILT',W/2,y-26,22)}
   txt(ctx,G.area.name.toUpperCase(),W/2,top+76,Math.min(58,W/9),'#ffe060');txt(ctx,`Line reaches ${G.lim} of ${G.area.depth} ft`,W/2,top+118,24);const q=1+Math.sin(T*5)*.03;ctx.save();ctx.translate(W/2,H*.86);ctx.scale(q,q);txt(ctx,ptr.touch?'TAP TO CAST!':'CLICK TO CAST!',0,0,Math.min(60,W/7.4));ctx.restore()}
  if(p=='fling'){txt(ctx,money(G.money),W/2,top+30,58,'#ffe060');const x=W/2-140;panel(x,top+62,280,G.yeeT>0?'MULLET POWER':'MULLET POWER',G.yeeT>0?'x2 CASH':Math.round(G.yee*100)+'%',G.yee);if(G.combo>1)txt(ctx,G.combo+'x',W/2,top+140,50,'#8af4ff');
-  if(!G.vs&&S.casts<3&&G.t<5){txt(ctx,ptr.touch?'SWIPE TO CATCH!':'HOLD CLICK AND SWIPE TO CATCH!',W/2,H*.5,Math.min(42,W/14));txt(ctx,"Don't touch the Boomshells",W/2,H*.5+42,Math.min(26,W/15),'#ffc090')}}
+  if(!G.vs&&S.casts<3&&G.t<5){txt(ctx,ptr.touch?'SWIPE TO CUT!':'HOLD CLICK AND SWIPE TO CUT!',W/2,H*.5,Math.min(42,W/14));txt(ctx,"Don't cut the dynamite",W/2,H*.5+42,Math.min(26,W/15),'#ffc090')}}
  for(const o of G.pops){ctx.globalAlpha=clamp((1.1-o.t)*3,0,1);const s=Math.min(o.size*1.12,o.size*(W-20)/Math.max(1,o.s.length*o.size*.52)),k=o.t<.12?.5+o.t*5:1.05;ctx.save();ctx.translate(clamp(o.x,Math.min(W/2,o.s.length*s*.26+6),Math.max(W/2,W-o.s.length*s*.26-6)),o.y-o.t*46);ctx.scale(k,k);txt(ctx,o.s,0,0,s,o.col);ctx.restore()}ctx.globalAlpha=1;
  if(G.say&&G.sayT>0){const y0=sc(0);bubble(W/2+(p=='dive'||p=='reel'?0:-20),p=='dive'?H*.86:p=='reel'?H*.2:p=='fling'?H-40:Math.max(190,y0+DECK[G.g.boat]-222),G.say)}}
 
@@ -94,7 +94,6 @@ function paintTown(){const s=K(),q=TOWN=canvas(W*s,H*s),c=q.getContext('2d'),{cx
  up.sort((a,b)=>a[0]-b[0]).forEach(u=>u[1]());fence(c,cx-col*.62,cx-34*z,H*.4);fence(c,cx+34*z,cx+col*.62,H*.4);
  // dock
  const dw=46*z,y0=H*.645,y1=H*.735;P(c,'rgba(5,40,60,.35)',box(cx-dw/2+8,y0+10,dw,y1-y0,3));for(let y=y0;y<y1;y+=10)P(c,lg(c,0,y,0,y+9,'#e8bc80','#a87440'),box(cx-dw/2,y,dw,9,1.5),1,'#5a3414');for(const[a,b]of[[-1,y0+14],[1,y0+14],[-1,y1-4],[1,y1-4]])P(c,lg(c,cx+a*dw/2-5,0,cx+a*dw/2+5,0,'#7a4a24','#d8a060','#6a3c1a'),box(cx+a*dw/2-5,b-16,10,24,2),1.2,'#40200a')}
-const PALS=['pond12','pond1','glades6','pond9','lake6','pond17','cove2','glades10'];
 function drawTown(){const key=[W,H,cv.width,JSON.stringify(S.camp)].join();if(key!=townKey){townKey=key;paintTown()}
  if(!GL.draw({w:W,h:H,y:0,a:AREAS[0],t:T,town:1,lx:0,rx:W})){ctx.fillStyle='#38b0c8';ctx.fillRect(0,0,W,H)}
  for(const[o,al]of[[22+Math.sin(T*.9)*5,.55],[34+Math.sin(T*.7+1)*7,.28]]){ctx.strokeStyle=`rgba(255,255,255,${al})`;ctx.lineWidth=2.4;ctx.beginPath();for(let x=-10;x<=W+10;x+=8)ctx.lineTo(x,shoreY(x)+o+Math.sin(x*.07+T*1.4)*2.2);ctx.stroke()}
@@ -102,9 +101,7 @@ function drawTown(){const key=[W,H,cv.width,JSON.stringify(S.camp)].join();if(ke
  // moored ride
  drawBoat(ctx,S.boat,cx+Math.min(W*.27,150),H*.728+Math.sin(T*1.6)*2,.42*z,T,false);drawBoat(ctx,S.boat,cx+Math.min(W*.27,150),H*.728+Math.sin(T*1.6)*2,.42*z,T,true);
  for(let i=0;i<5;i++){const q=(T*.22+i/5)%1;ctx.fillStyle=`rgba(255,255,255,${.45*(1-q)})`;ctx.beginPath();ctx.arc(cx+27*z+Math.sin(q*5+i)*7,H*.305-104*z-q*58,4+q*13,0,TAU);ctx.fill()}
- // friends move in as the town grows
- const n=2+CAMP.filter(c=>S.camp[c.id]).length,w=[];for(let i=0;i<n;i++){const v=.16+rnd(i)*.12,ph=T*v+i*1.7,row=[.35,.485,.62][i%3],x=cx+Math.sin(ph)*col*.78,d=Math.cos(ph)>0?1:-1,mv=Math.abs(Math.cos(ph))>.25;w.push([H*row+(i%2)*13,()=>{const y=H*row+(i%2)*13;P(ctx,'rgba(10,40,30,.3)',ell(x,y,17,5));spr(ctx,PALS[i],x,y-(mv?Math.abs(Math.sin(T*9+i))*5:0),AT[PALS[i]][2]*2.3,{dir:d,foot:1})}])}
- const hy=H*.565;w.push([hy,()=>{P(ctx,'rgba(10,40,30,.35)',ell(cx,hy,26,7));drawBubba(ctx,cx,hy,.72*z,T,campMood>T?'cheer':'idle',S.look)}]);w.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+ const hy=H*.565;P(ctx,'rgba(10,40,30,.35)',ell(cx,hy,26,7));drawBubba(ctx,cx,hy,.72*z,T,campMood>T?'cheer':'idle',S.look);
  // drifting cloud shade and pollen
  for(let i=0;i<3;i++){const x=(rnd(i+3)*W*1.6+T*(9+i*3))%(W+520)-260,y=H*(.16+i*.19);ctx.fillStyle=rg(ctx,x,y,210,'rgba(10,40,70,.17)','rgba(10,40,70,.1)','rgba(10,40,70,0)');ctx.beginPath();ctx.arc(x,y,210,0,TAU);ctx.fill()}
  for(let i=0;i<18;i++){const x=(rnd(i)*W+T*(8+rnd(i)*10))%W,y=H*(.2+rnd(i+30)*.45)+Math.sin(T+i)*12;ctx.fillStyle=`rgba(255,255,220,${.35+.3*Math.sin(T*2+i)})`;ctx.beginPath();ctx.arc(x,y,1.5,0,TAU);ctx.fill()}
